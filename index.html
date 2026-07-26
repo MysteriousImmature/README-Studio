@@ -1,0 +1,3157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Build a polished GitHub profile README with live preview, skill badges, social links, and GitHub stats."
+    />
+    <title>README Studio — GitHub Profile README Generator</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f5f6fb;
+        --surface: #ffffff;
+        --surface-raised: #ffffff;
+        --surface-muted: #f8f9fc;
+        --surface-hover: #f1f2f7;
+        --text: #171923;
+        --text-soft: #626779;
+        --text-faint: #8e93a3;
+        --border: #e2e4ec;
+        --border-strong: #d4d7e1;
+        --accent: #6957e8;
+        --accent-strong: #5543d6;
+        --accent-soft: #eeebff;
+        --accent-text: #4e3bbf;
+        --success: #16a36a;
+        --success-soft: #e7f8f1;
+        --danger: #d24f5f;
+        --danger-soft: #fff0f2;
+        --code-bg: #12131a;
+        --code-text: #e7e7ef;
+        --preview-bg: #ffffff;
+        --preview-text: #1f2328;
+        --preview-border: #d8dee4;
+        --shadow-sm: 0 1px 2px rgb(23 25 35 / 0.04);
+        --shadow-md: 0 14px 38px rgb(31 35 48 / 0.08);
+        --shadow-accent: 0 8px 20px rgb(105 87 232 / 0.22);
+        --radius-sm: 9px;
+        --radius-md: 13px;
+        --radius-lg: 18px;
+        --topbar-height: 68px;
+      }
+
+      html[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #101116;
+        --surface: #17181f;
+        --surface-raised: #1b1c24;
+        --surface-muted: #202129;
+        --surface-hover: #272833;
+        --text: #f3f3f7;
+        --text-soft: #a8abba;
+        --text-faint: #7f8290;
+        --border: #2c2e39;
+        --border-strong: #3a3c49;
+        --accent: #8b7cf6;
+        --accent-strong: #a194ff;
+        --accent-soft: #2a254a;
+        --accent-text: #c2b9ff;
+        --success: #48c78e;
+        --success-soft: #17352a;
+        --danger: #ff7c8a;
+        --danger-soft: #3b2027;
+        --code-bg: #0c0d12;
+        --code-text: #e5e5ed;
+        --preview-bg: #0d1117;
+        --preview-text: #e6edf3;
+        --preview-border: #30363d;
+        --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.18);
+        --shadow-md: 0 16px 42px rgb(0 0 0 / 0.25);
+        --shadow-accent: 0 8px 20px rgb(105 87 232 / 0.18);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        min-width: 320px;
+        background: var(--bg);
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 17% -10%, rgb(105 87 232 / 0.09), transparent 26rem),
+          var(--bg);
+        color: var(--text);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        font-size: 14px;
+        line-height: 1.5;
+        transition:
+          background-color 180ms ease,
+          color 180ms ease;
+      }
+
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+      }
+
+      button {
+        color: inherit;
+      }
+
+      button,
+      label,
+      select {
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      :focus-visible {
+        outline: 3px solid rgb(105 87 232 / 0.24);
+        outline-offset: 2px;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .topbar {
+        position: relative;
+        z-index: 20;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        height: var(--topbar-height);
+        padding: 0 24px;
+        border-bottom: 1px solid var(--border);
+        background: color-mix(in srgb, var(--surface) 92%, transparent);
+        backdrop-filter: blur(18px);
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 11px;
+        min-width: 0;
+        text-decoration: none;
+        color: var(--text);
+      }
+
+      .brand-mark {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        flex: 0 0 auto;
+        border-radius: 11px;
+        background: linear-gradient(145deg, #7c6cf2, #5743d1);
+        box-shadow: 0 7px 18px rgb(91 70 215 / 0.28);
+        color: #ffffff;
+        font: 800 14px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+        letter-spacing: -0.08em;
+      }
+
+      .brand-copy {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      .brand-name {
+        font-weight: 750;
+        letter-spacing: -0.025em;
+        white-space: nowrap;
+      }
+
+      .brand-tagline {
+        margin-top: -1px;
+        color: var(--text-faint);
+        font-size: 11px;
+        white-space: nowrap;
+      }
+
+      .save-state {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 10px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: var(--surface-muted);
+        color: var(--text-soft);
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .save-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: var(--success);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 15%, transparent);
+      }
+
+      .save-state.is-saving .save-dot {
+        background: var(--accent);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent);
+        animation: pulse 900ms ease-in-out infinite;
+      }
+
+      .topbar-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 9px;
+      }
+
+      .icon-button {
+        display: inline-grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        padding: 0;
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        background: var(--surface);
+        color: var(--text-soft);
+        cursor: pointer;
+        transition:
+          transform 150ms ease,
+          border-color 150ms ease,
+          background-color 150ms ease,
+          color 150ms ease;
+      }
+
+      .icon-button:hover {
+        transform: translateY(-1px);
+        border-color: var(--border-strong);
+        background: var(--surface-hover);
+        color: var(--text);
+      }
+
+      .icon-button svg {
+        width: 18px;
+        height: 18px;
+        stroke: currentColor;
+      }
+
+      .theme-sun,
+      html[data-theme="dark"] .theme-moon {
+        display: block;
+      }
+
+      .theme-moon,
+      html[data-theme="dark"] .theme-sun {
+        display: none;
+      }
+
+      .workspace {
+        display: grid;
+        grid-template-columns: minmax(430px, 0.86fr) minmax(520px, 1.14fr);
+        height: calc(100dvh - var(--topbar-height));
+        overflow: hidden;
+      }
+
+      .builder-pane,
+      .output-pane {
+        min-width: 0;
+        height: 100%;
+        overflow: auto;
+        scrollbar-width: thin;
+        scrollbar-color: var(--border-strong) transparent;
+      }
+
+      .builder-pane {
+        padding: 28px clamp(22px, 3vw, 42px) 46px;
+        border-right: 1px solid var(--border);
+        background: color-mix(in srgb, var(--bg) 72%, var(--surface));
+      }
+
+      .output-pane {
+        display: flex;
+        flex-direction: column;
+        padding: 26px clamp(22px, 2.8vw, 42px) 32px;
+        background: var(--surface-muted);
+      }
+
+      .pane-kicker {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 7px;
+        color: var(--accent-text);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .pane-kicker::before {
+        content: "";
+        width: 18px;
+        height: 2px;
+        border-radius: 99px;
+        background: var(--accent);
+      }
+
+      .builder-heading-row {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 22px;
+      }
+
+      .pane-title {
+        margin: 0;
+        font-size: clamp(24px, 2.1vw, 31px);
+        line-height: 1.15;
+        letter-spacing: -0.045em;
+      }
+
+      .pane-subtitle {
+        max-width: 440px;
+        margin: 7px 0 0;
+        color: var(--text-soft);
+        line-height: 1.65;
+      }
+
+      .utility-actions,
+      .output-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 38px;
+        padding: 8px 13px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--surface);
+        color: var(--text-soft);
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+        cursor: pointer;
+        box-shadow: var(--shadow-sm);
+        transition:
+          transform 150ms ease,
+          box-shadow 150ms ease,
+          border-color 150ms ease,
+          color 150ms ease,
+          background-color 150ms ease;
+      }
+
+      .button:hover {
+        transform: translateY(-1px);
+        border-color: var(--border-strong);
+        background: var(--surface-hover);
+        color: var(--text);
+      }
+
+      .button svg {
+        width: 15px;
+        height: 15px;
+        flex: 0 0 auto;
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.9;
+      }
+
+      .button-primary {
+        border-color: var(--accent);
+        background: var(--accent);
+        color: #ffffff;
+        box-shadow: var(--shadow-accent);
+      }
+
+      .button-primary:hover {
+        border-color: var(--accent-strong);
+        background: var(--accent-strong);
+        color: #ffffff;
+      }
+
+      .button-danger {
+        border-color: transparent;
+        background: transparent;
+        color: var(--danger);
+        box-shadow: none;
+      }
+
+      .button-danger:hover {
+        border-color: color-mix(in srgb, var(--danger) 20%, transparent);
+        background: var(--danger-soft);
+        color: var(--danger);
+      }
+
+      .sections-list {
+        display: grid;
+        gap: 13px;
+      }
+
+      .builder-section {
+        position: relative;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface-raised);
+        box-shadow: var(--shadow-sm);
+        transition:
+          transform 160ms ease,
+          border-color 160ms ease,
+          box-shadow 160ms ease,
+          opacity 160ms ease;
+      }
+
+      .builder-section:hover {
+        border-color: var(--border-strong);
+        box-shadow: 0 8px 24px rgb(34 37 50 / 0.055);
+      }
+
+      .builder-section.dragging {
+        opacity: 0.48;
+        transform: scale(0.985);
+      }
+
+      .builder-section.drag-over {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgb(105 87 232 / 0.12);
+      }
+
+      .section-head {
+        display: grid;
+        grid-template-columns: auto auto 1fr auto;
+        align-items: center;
+        gap: 10px;
+        min-height: 57px;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--border);
+        background: color-mix(in srgb, var(--surface-muted) 55%, var(--surface));
+      }
+
+      .drag-handle {
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 32px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--text-faint);
+        cursor: grab;
+      }
+
+      .drag-handle:active {
+        cursor: grabbing;
+      }
+
+      .grip-dots {
+        width: 12px;
+        height: 18px;
+        background-image: radial-gradient(circle, currentColor 1.2px, transparent 1.5px);
+        background-position: 0 0;
+        background-size: 6px 6px;
+      }
+
+      .section-number {
+        display: grid;
+        place-items: center;
+        width: 25px;
+        height: 25px;
+        border-radius: 8px;
+        background: var(--accent-soft);
+        color: var(--accent-text);
+        font-size: 11px;
+        font-weight: 800;
+      }
+
+      .section-heading {
+        min-width: 0;
+      }
+
+      .section-heading h2 {
+        margin: 0;
+        font-size: 14px;
+        letter-spacing: -0.01em;
+      }
+
+      .section-heading p {
+        margin: 1px 0 0;
+        color: var(--text-faint);
+        font-size: 11px;
+      }
+
+      .move-controls {
+        display: flex;
+        gap: 3px;
+      }
+
+      .move-button {
+        display: grid;
+        place-items: center;
+        width: 26px;
+        height: 26px;
+        padding: 0;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--text-faint);
+        cursor: pointer;
+      }
+
+      .move-button:hover:not(:disabled) {
+        background: var(--surface-hover);
+        color: var(--text);
+      }
+
+      .move-button:disabled {
+        opacity: 0.28;
+        cursor: default;
+      }
+
+      .move-button svg {
+        width: 14px;
+        height: 14px;
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 2;
+      }
+
+      .section-body {
+        padding: 17px;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .field {
+        min-width: 0;
+      }
+
+      .field-full {
+        grid-column: 1 / -1;
+      }
+
+      .field label,
+      .field-label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 6px;
+        color: var(--text-soft);
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: 0.025em;
+      }
+
+      .optional {
+        color: var(--text-faint);
+        font-size: 10px;
+        font-weight: 500;
+      }
+
+      .input,
+      .textarea,
+      .select {
+        display: block;
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--surface-muted);
+        color: var(--text);
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.025);
+        transition:
+          border-color 150ms ease,
+          box-shadow 150ms ease,
+          background-color 150ms ease;
+      }
+
+      .input,
+      .select {
+        height: 40px;
+        padding: 0 11px;
+      }
+
+      .textarea {
+        min-height: 84px;
+        padding: 10px 11px;
+        resize: vertical;
+        line-height: 1.55;
+      }
+
+      .input::placeholder,
+      .textarea::placeholder {
+        color: var(--text-faint);
+        opacity: 0.78;
+      }
+
+      .input:hover,
+      .textarea:hover,
+      .select:hover {
+        border-color: var(--border-strong);
+      }
+
+      .input:focus,
+      .textarea:focus,
+      .select:focus {
+        outline: none;
+        border-color: var(--accent);
+        background: var(--surface);
+        box-shadow: 0 0 0 3px rgb(105 87 232 / 0.11);
+      }
+
+      .field-hint {
+        margin: 6px 1px 0;
+        color: var(--text-faint);
+        font-size: 10px;
+        line-height: 1.45;
+      }
+
+      .username-wrap {
+        position: relative;
+      }
+
+      .username-prefix {
+        position: absolute;
+        top: 50%;
+        left: 11px;
+        z-index: 1;
+        transform: translateY(-50%);
+        color: var(--text-faint);
+        font-weight: 700;
+        pointer-events: none;
+      }
+
+      .username-wrap .input {
+        padding-left: 26px;
+      }
+
+      .intro-more {
+        grid-column: 1 / -1;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        background: color-mix(in srgb, var(--surface-muted) 76%, transparent);
+      }
+
+      .intro-more summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 43px;
+        padding: 10px 12px;
+        color: var(--text-soft);
+        font-size: 11px;
+        font-weight: 750;
+        cursor: pointer;
+        list-style: none;
+        user-select: none;
+      }
+
+      .intro-more summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .intro-more summary::after {
+        content: "+";
+        display: grid;
+        place-items: center;
+        width: 22px;
+        height: 22px;
+        flex: 0 0 auto;
+        border-radius: 7px;
+        background: var(--surface-hover);
+        color: var(--accent-text);
+        font-size: 15px;
+        line-height: 1;
+        transition: transform 150ms ease;
+      }
+
+      .intro-more[open] summary {
+        border-bottom: 1px solid var(--border);
+        color: var(--text);
+      }
+
+      .intro-more[open] summary::after {
+        transform: rotate(45deg);
+      }
+
+      .intro-more-summary-copy {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+      }
+
+      .intro-more-summary-copy small {
+        color: var(--text-faint);
+        font-size: 10px;
+        font-weight: 500;
+      }
+
+      .intro-more-body {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        padding: 14px;
+      }
+
+      .skill-toolbar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(150px, 0.45fr);
+        gap: 9px;
+        margin-bottom: 12px;
+      }
+
+      .skill-search-wrap {
+        position: relative;
+      }
+
+      .skill-search-wrap svg {
+        position: absolute;
+        top: 50%;
+        left: 11px;
+        z-index: 1;
+        width: 15px;
+        height: 15px;
+        transform: translateY(-50%);
+        fill: none;
+        stroke: var(--text-faint);
+        stroke-linecap: round;
+        stroke-width: 1.8;
+        pointer-events: none;
+      }
+
+      .skill-search-wrap .input {
+        padding-left: 34px;
+      }
+
+      .skill-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .skill-meta-copy,
+      .skill-actions {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        flex-wrap: wrap;
+      }
+
+      .skill-count {
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent-text);
+        font-size: 10px;
+        font-weight: 800;
+      }
+
+      .skill-visible-count {
+        color: var(--text-faint);
+        font-size: 10px;
+        font-weight: 600;
+      }
+
+      .skill-action-button {
+        min-height: 29px;
+        padding: 5px 9px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface-muted);
+        color: var(--text-soft);
+        font-size: 10px;
+        font-weight: 750;
+        cursor: pointer;
+      }
+
+      .skill-action-button:hover {
+        border-color: var(--border-strong);
+        background: var(--surface-hover);
+        color: var(--text);
+      }
+
+      .skill-action-button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+
+      .skill-grid {
+        display: grid;
+        gap: 16px;
+      }
+
+      .skill-category {
+        min-width: 0;
+      }
+
+      .skill-category-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 7px;
+      }
+
+      .skill-category-head h3 {
+        margin: 0;
+        color: var(--text-soft);
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.075em;
+        text-transform: uppercase;
+      }
+
+      .skill-category-head span {
+        color: var(--text-faint);
+        font-size: 9px;
+        font-weight: 650;
+      }
+
+      .skill-category-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 7px;
+      }
+
+      .skill-option {
+        position: relative;
+        min-width: 0;
+      }
+
+      .skill-option input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .skill-chip {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-height: 34px;
+        padding: 7px 8px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: var(--surface-muted);
+        color: var(--text-soft);
+        font-size: 10px;
+        font-weight: 650;
+        white-space: nowrap;
+        cursor: pointer;
+        transition:
+          transform 130ms ease,
+          border-color 130ms ease,
+          background-color 130ms ease,
+          color 130ms ease;
+      }
+
+      .skill-chip:hover {
+        transform: translateY(-1px);
+        border-color: var(--border-strong);
+        color: var(--text);
+      }
+
+      .skill-dot {
+        width: 8px;
+        height: 8px;
+        flex: 0 0 auto;
+        border-radius: 3px;
+        background: var(--skill-color, var(--accent));
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--skill-color, var(--accent)) 13%, transparent);
+      }
+
+      .skill-option input:checked + .skill-chip {
+        border-color: color-mix(in srgb, var(--accent) 52%, var(--border));
+        background: var(--accent-soft);
+        color: var(--accent-text);
+      }
+
+      .skill-option input:focus-visible + .skill-chip {
+        outline: 3px solid rgb(105 87 232 / 0.2);
+        outline-offset: 2px;
+      }
+
+      .skill-empty {
+        padding: 22px 14px;
+        border: 1px dashed var(--border-strong);
+        border-radius: 10px;
+        background: var(--surface-muted);
+        color: var(--text-faint);
+        font-size: 11px;
+        text-align: center;
+      }
+
+      .social-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .social-input {
+        position: relative;
+      }
+
+      .social-badge {
+        position: absolute;
+        top: 50%;
+        left: 9px;
+        z-index: 1;
+        display: grid;
+        place-items: center;
+        width: 21px;
+        height: 21px;
+        transform: translateY(-50%);
+        border-radius: 6px;
+        background: var(--surface-hover);
+        color: var(--text-soft);
+        font-size: 9px;
+        font-weight: 850;
+        pointer-events: none;
+      }
+
+      .social-input .input {
+        padding-left: 38px;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+
+      .toggle-card {
+        position: relative;
+      }
+
+      .toggle-card input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .toggle-card-label {
+        display: flex;
+        min-height: 70px;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 10px;
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        background: var(--surface-muted);
+        color: var(--text-soft);
+        font-size: 10px;
+        font-weight: 700;
+        cursor: pointer;
+        transition:
+          border-color 150ms ease,
+          background-color 150ms ease,
+          transform 150ms ease;
+      }
+
+      .toggle-card-label:hover {
+        transform: translateY(-1px);
+        border-color: var(--border-strong);
+      }
+
+      .toggle {
+        position: relative;
+        width: 30px;
+        height: 17px;
+        border-radius: 99px;
+        background: var(--border-strong);
+        transition: background-color 160ms ease;
+      }
+
+      .toggle::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: #ffffff;
+        box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+        transition: transform 160ms ease;
+      }
+
+      .toggle-card input:checked + .toggle-card-label {
+        border-color: color-mix(in srgb, var(--accent) 52%, var(--border));
+        background: var(--accent-soft);
+        color: var(--accent-text);
+      }
+
+      .toggle-card input:checked + .toggle-card-label .toggle {
+        background: var(--accent);
+      }
+
+      .toggle-card input:checked + .toggle-card-label .toggle::after {
+        transform: translateX(13px);
+      }
+
+      .toggle-card input:focus-visible + .toggle-card-label {
+        outline: 3px solid rgb(105 87 232 / 0.2);
+        outline-offset: 2px;
+      }
+
+      .output-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 16px;
+      }
+
+      .output-title-wrap {
+        min-width: 0;
+      }
+
+      .output-title {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin: 0;
+        font-size: 18px;
+        letter-spacing: -0.025em;
+      }
+
+      .live-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 7px;
+        border-radius: 999px;
+        background: var(--success-soft);
+        color: var(--success);
+        font-size: 9px;
+        font-weight: 850;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+      }
+
+      .live-pill::before {
+        content: "";
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: currentColor;
+        animation: pulse 2.2s ease-in-out infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.35;
+        }
+      }
+
+      .tabs {
+        display: inline-flex;
+        gap: 3px;
+        padding: 3px;
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        background: var(--surface);
+      }
+
+      .tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 32px;
+        padding: 6px 10px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--text-faint);
+        font-size: 11px;
+        font-weight: 750;
+        cursor: pointer;
+      }
+
+      .tab[aria-selected="true"] {
+        background: var(--accent-soft);
+        color: var(--accent-text);
+      }
+
+      .tab svg {
+        width: 14px;
+        height: 14px;
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.8;
+      }
+
+      .output-card {
+        position: relative;
+        display: flex;
+        min-height: 0;
+        flex: 1 1 auto;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        box-shadow: var(--shadow-md);
+      }
+
+      .preview-toolbar {
+        position: absolute;
+        z-index: 2;
+        top: 12px;
+        right: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 8px;
+        border: 1px solid var(--preview-border);
+        border-radius: 8px;
+        background: color-mix(in srgb, var(--preview-bg) 88%, transparent);
+        color: color-mix(in srgb, var(--preview-text) 58%, transparent);
+        backdrop-filter: blur(8px);
+        font-size: 9px;
+        font-weight: 700;
+      }
+
+      .preview-toolbar svg {
+        width: 12px;
+        height: 12px;
+        fill: currentColor;
+      }
+
+      .view-panel {
+        width: 100%;
+        min-height: 100%;
+        overflow: auto;
+      }
+
+      .view-panel[hidden] {
+        display: none;
+      }
+
+      .readme-preview {
+        min-height: 100%;
+        padding: clamp(34px, 5vw, 60px);
+        background: var(--preview-bg);
+        color: var(--preview-text);
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif,
+          "Apple Color Emoji", "Segoe UI Emoji";
+        font-size: 14px;
+        line-height: 1.55;
+        overflow-wrap: anywhere;
+        transition:
+          background-color 180ms ease,
+          color 180ms ease;
+      }
+
+      .readme-preview h1,
+      .readme-preview h2,
+      .readme-preview h3 {
+        margin-top: 24px;
+        margin-bottom: 16px;
+        font-weight: 650;
+        line-height: 1.25;
+      }
+
+      .readme-preview h1 {
+        margin-top: 0;
+        padding-bottom: 0.3em;
+        border-bottom: 1px solid var(--preview-border);
+        font-size: 2em;
+      }
+
+      .readme-preview h2 {
+        padding-bottom: 0.3em;
+        border-bottom: 1px solid var(--preview-border);
+        font-size: 1.5em;
+      }
+
+      .readme-preview h3 {
+        font-size: 1.25em;
+      }
+
+      .readme-preview p {
+        margin: 0 0 16px;
+      }
+
+      .readme-preview ul {
+        margin: 0 0 16px;
+        padding-left: 2em;
+      }
+
+      .readme-preview li + li {
+        margin-top: 0.25em;
+      }
+
+      .readme-preview blockquote {
+        margin: 0 0 16px;
+        padding: 0 1em;
+        border-left: 0.25em solid var(--preview-border);
+        color: color-mix(in srgb, var(--preview-text) 72%, transparent);
+      }
+
+      .readme-preview img {
+        max-width: 100%;
+        height: auto;
+        border-style: none;
+        vertical-align: middle;
+      }
+
+      .readme-preview a {
+        color: #4493f8;
+        text-decoration: none;
+      }
+
+      .readme-preview a:hover {
+        text-decoration: underline;
+      }
+
+      .empty-preview {
+        display: grid;
+        min-height: 100%;
+        place-items: center;
+        padding: 44px 24px;
+        text-align: center;
+      }
+
+      .empty-preview-inner {
+        max-width: 320px;
+      }
+
+      .empty-icon {
+        display: grid;
+        place-items: center;
+        width: 58px;
+        height: 58px;
+        margin: 0 auto 17px;
+        border: 1px solid var(--preview-border);
+        border-radius: 18px;
+        background: color-mix(in srgb, var(--preview-bg) 92%, var(--accent));
+        color: var(--accent);
+        font: 800 18px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      .empty-preview h3 {
+        margin: 0 0 7px;
+        color: var(--preview-text);
+        font-size: 16px;
+      }
+
+      .empty-preview p {
+        margin: 0;
+        color: color-mix(in srgb, var(--preview-text) 58%, transparent);
+        font-size: 12px;
+        line-height: 1.65;
+      }
+
+      .raw-panel {
+        position: relative;
+        background: var(--code-bg);
+      }
+
+      .code-block {
+        min-height: 100%;
+        margin: 0;
+        padding: 50px 24px 30px;
+        overflow: auto;
+        color: var(--code-text);
+        font:
+          12px/1.7 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+          "Liberation Mono", monospace;
+        tab-size: 2;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+
+      .code-label {
+        position: absolute;
+        top: 13px;
+        left: 17px;
+        z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: #8b8d9a;
+        font: 700 9px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .code-label::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #8b7cf6;
+        box-shadow: 0 0 0 3px rgb(139 124 246 / 0.12);
+      }
+
+      .output-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-top: 12px;
+        color: var(--text-faint);
+        font-size: 10px;
+      }
+
+      .output-stats {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .output-tip {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .toast-region {
+        position: fixed;
+        z-index: 100;
+        right: 22px;
+        bottom: 22px;
+        display: grid;
+        gap: 8px;
+        pointer-events: none;
+      }
+
+      .toast {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-width: 190px;
+        padding: 11px 14px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--surface-raised);
+        box-shadow: var(--shadow-md);
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 700;
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+        animation: toast-in 200ms ease forwards;
+      }
+
+      .toast::before {
+        content: "✓";
+        display: grid;
+        place-items: center;
+        width: 19px;
+        height: 19px;
+        border-radius: 50%;
+        background: var(--success-soft);
+        color: var(--success);
+        font-size: 11px;
+      }
+
+      .toast.toast-out {
+        animation: toast-out 180ms ease forwards;
+      }
+
+      @keyframes toast-in {
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      @keyframes toast-out {
+        to {
+          opacity: 0;
+          transform: translateY(6px) scale(0.98);
+        }
+      }
+
+      @media (max-width: 1180px) {
+        .workspace {
+          grid-template-columns: minmax(390px, 0.94fr) minmax(480px, 1.06fr);
+        }
+
+        .builder-pane {
+          padding-inline: 22px;
+        }
+
+        .skill-category-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .button-label-optional {
+          display: none;
+        }
+      }
+
+      @media (max-width: 900px) {
+        body {
+          overflow: auto;
+        }
+
+        .topbar {
+          position: sticky;
+          top: 0;
+          grid-template-columns: 1fr auto;
+          height: 62px;
+          padding: 0 16px;
+        }
+
+        .save-state {
+          display: none;
+        }
+
+        .workspace {
+          display: block;
+          height: auto;
+          overflow: visible;
+        }
+
+        .builder-pane,
+        .output-pane {
+          height: auto;
+          overflow: visible;
+        }
+
+        .builder-pane {
+          padding: 25px 16px 32px;
+          border-right: 0;
+          border-bottom: 1px solid var(--border);
+        }
+
+        .output-pane {
+          min-height: 760px;
+          padding: 25px 16px 34px;
+        }
+
+        .output-card {
+          min-height: 620px;
+        }
+      }
+
+      @media (max-width: 620px) {
+        .brand-tagline {
+          display: none;
+        }
+
+        .builder-heading-row,
+        .output-top {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .builder-heading-row {
+          margin-bottom: 18px;
+        }
+
+        .form-grid,
+        .social-grid,
+        .intro-more-body {
+          grid-template-columns: 1fr;
+        }
+
+        .skill-toolbar {
+          grid-template-columns: 1fr;
+        }
+
+        .skill-meta {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .skill-category-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .stats-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .toggle-card-label {
+          min-height: 50px;
+          flex-direction: row;
+          align-items: center;
+        }
+
+        .section-heading p {
+          display: none;
+        }
+
+        .output-actions {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          width: 100%;
+        }
+
+        .output-actions .button {
+          width: 100%;
+        }
+
+        .output-card {
+          min-height: 560px;
+        }
+
+        .readme-preview {
+          padding: 46px 22px 30px;
+        }
+
+        .output-tip {
+          display: none;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="README Studio home">
+        <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+        <span class="brand-copy">
+          <span class="brand-name">README Studio</span>
+          <span class="brand-tagline">GitHub profile generator</span>
+        </span>
+      </a>
+
+      <div class="save-state" id="saveState" aria-live="polite">
+        <span class="save-dot" aria-hidden="true"></span>
+        <span>Saved locally</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="icon-button" id="themeToggle" type="button" aria-label="Switch to dark mode">
+          <svg class="theme-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.5"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"></path>
+          </svg>
+          <svg class="theme-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20 15.3A8.5 8.5 0 1 1 8.7 4a7 7 0 0 0 11.3 11.3Z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="builder-pane" aria-labelledby="builderTitle">
+        <div class="builder-heading-row">
+          <div>
+            <p class="pane-kicker">Profile builder</p>
+            <h1 class="pane-title" id="builderTitle">Make your profile stand out.</h1>
+            <p class="pane-subtitle">
+              Add your details, choose your stack, then drag sections into the perfect order.
+            </p>
+          </div>
+          <div class="utility-actions">
+            <button class="button" id="demoButton" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3Z"></path><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"></path></svg>
+              Load demo
+            </button>
+            <button class="button button-danger" id="clearButton" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"></path></svg>
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <form id="profileForm" autocomplete="off">
+          <div class="sections-list" id="sectionsList">
+            <article class="builder-section" data-section="header" draggable="true">
+              <div class="section-head">
+                <button class="drag-handle" type="button" aria-label="Drag Profile intro section">
+                  <span class="grip-dots" aria-hidden="true"></span>
+                </button>
+                <span class="section-number">01</span>
+                <div class="section-heading">
+                  <h2>Profile intro</h2>
+                  <p>Your headline and story</p>
+                </div>
+                <div class="move-controls" aria-label="Move Profile intro section">
+                  <button class="move-button move-up" type="button" aria-label="Move Profile intro up">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 14 5-5 5 5"></path></svg>
+                  </button>
+                  <button class="move-button move-down" type="button" aria-label="Move Profile intro down">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="section-body">
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="greeting">Greeting</label>
+                    <input class="input" id="greeting" name="greeting" type="text" placeholder="Hi there, I'm" />
+                  </div>
+                  <div class="field">
+                    <label for="name">Name</label>
+                    <input class="input" id="name" name="name" type="text" placeholder="Alex Morgan" />
+                  </div>
+                  <div class="field field-full">
+                    <label for="role">Role or headline</label>
+                    <input class="input" id="role" name="role" type="text" placeholder="Full-stack developer building useful things" />
+                  </div>
+                  <div class="field field-full">
+                    <label for="about">About me <span class="optional">Short &amp; memorable</span></label>
+                    <textarea class="textarea" id="about" name="about" placeholder="I create fast, accessible experiences and contribute to open-source projects."></textarea>
+                  </div>
+                  <div class="field field-full">
+                    <label for="typing">Typing animation titles <span class="optional">Optional</span></label>
+                    <input class="input" id="typing" name="typing" type="text" placeholder="Full Stack Developer, Open Source Contributor" />
+                    <p class="field-hint">Separate titles with commas. Powered by readme-typing-svg.</p>
+                  </div>
+                  <div class="field field-full">
+                    <label for="username">GitHub username <span class="optional">Required for stats</span></label>
+                    <div class="username-wrap">
+                      <span class="username-prefix" aria-hidden="true">@</span>
+                      <input class="input" id="username" name="username" type="text" placeholder="alexmorgan" autocapitalize="none" spellcheck="false" />
+                    </div>
+                  </div>
+                  <details class="intro-more">
+                    <summary>
+                      <span class="intro-more-summary-copy">
+                        More profile details
+                        <small>Add optional highlights to make your introduction more personal</small>
+                      </span>
+                    </summary>
+                    <div class="intro-more-body">
+                      <div class="field">
+                        <label for="location">Location <span class="optional">Optional</span></label>
+                        <input class="input" id="location" name="location" type="text" placeholder="Chandigarh, India" />
+                      </div>
+                      <div class="field">
+                        <label for="pronouns">Pronouns <span class="optional">Optional</span></label>
+                        <input class="input" id="pronouns" name="pronouns" type="text" placeholder="he/him, she/her, they/them" />
+                      </div>
+                      <div class="field field-full">
+                        <label for="currentFocus">Currently working on <span class="optional">Optional</span></label>
+                        <input class="input" id="currentFocus" name="currentFocus" type="text" placeholder="Cloud detection engineering and SOC automation" />
+                      </div>
+                      <div class="field field-full">
+                        <label for="learning">Currently learning <span class="optional">Optional</span></label>
+                        <input class="input" id="learning" name="learning" type="text" placeholder="Malware analysis, Kubernetes security, Rust" />
+                      </div>
+                      <div class="field field-full">
+                        <label for="collaboration">Open to collaborating on <span class="optional">Optional</span></label>
+                        <input class="input" id="collaboration" name="collaboration" type="text" placeholder="Open-source security tools and detection content" />
+                      </div>
+                      <div class="field field-full">
+                        <label for="askMeAbout">Ask me about <span class="optional">Optional</span></label>
+                        <input class="input" id="askMeAbout" name="askMeAbout" type="text" placeholder="SIEM triage, incident response, Python automation" />
+                      </div>
+                      <div class="field">
+                        <label for="availability">Availability <span class="optional">Optional</span></label>
+                        <input class="input" id="availability" name="availability" type="text" placeholder="Freelance projects and mentoring" />
+                      </div>
+                      <div class="field">
+                        <label for="funFact">Fun fact <span class="optional">Optional</span></label>
+                        <input class="input" id="funFact" name="funFact" type="text" placeholder="I automate every repetitive task twice" />
+                      </div>
+                    </div>
+                  </details>
+                </div>
+              </div>
+            </article>
+
+            <article class="builder-section" data-section="skills" draggable="true">
+              <div class="section-head">
+                <button class="drag-handle" type="button" aria-label="Drag Skills section">
+                  <span class="grip-dots" aria-hidden="true"></span>
+                </button>
+                <span class="section-number">02</span>
+                <div class="section-heading">
+                  <h2>Skills &amp; tools</h2>
+                  <p>Rendered as Shields.io badges</p>
+                </div>
+                <div class="move-controls" aria-label="Move Skills section">
+                  <button class="move-button move-up" type="button" aria-label="Move Skills up">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 14 5-5 5 5"></path></svg>
+                  </button>
+                  <button class="move-button move-down" type="button" aria-label="Move Skills down">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="section-body">
+                <div class="skill-toolbar">
+                  <div class="skill-search-wrap">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="11" cy="11" r="6.5"></circle>
+                      <path d="m16 16 4 4"></path>
+                    </svg>
+                    <label class="sr-only" for="skillSearch">Search skills</label>
+                    <input class="input" id="skillSearch" type="search" placeholder="Search 100+ skills and tools" autocomplete="off" />
+                  </div>
+                  <div class="field">
+                    <label class="sr-only" for="skillCategory">Filter skills by category</label>
+                    <select class="select" id="skillCategory">
+                      <option value="all">All categories</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="skill-meta">
+                  <div class="skill-meta-copy">
+                    <span class="field-label" style="margin: 0">Choose your stack</span>
+                    <span class="skill-count" id="skillCount">0 selected</span>
+                    <span class="skill-visible-count" id="skillVisibleCount"></span>
+                  </div>
+                  <div class="skill-actions">
+                    <button class="skill-action-button" id="selectVisibleSkills" type="button">Select visible</button>
+                    <button class="skill-action-button" id="clearSkills" type="button">Clear selected</button>
+                  </div>
+                </div>
+                <div class="skill-grid" id="skillGrid" aria-label="Select skills"></div>
+                <div class="skill-empty" id="skillEmpty" hidden>No skills match that search. Try another keyword or category.</div>
+              </div>
+            </article>
+
+            <article class="builder-section" data-section="socials" draggable="true">
+              <div class="section-head">
+                <button class="drag-handle" type="button" aria-label="Drag Social links section">
+                  <span class="grip-dots" aria-hidden="true"></span>
+                </button>
+                <span class="section-number">03</span>
+                <div class="section-heading">
+                  <h2>Social links</h2>
+                  <p>Clickable profile badges</p>
+                </div>
+                <div class="move-controls" aria-label="Move Social links section">
+                  <button class="move-button move-up" type="button" aria-label="Move Social links up">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 14 5-5 5 5"></path></svg>
+                  </button>
+                  <button class="move-button move-down" type="button" aria-label="Move Social links down">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="section-body">
+                <div class="social-grid">
+                  <div class="field">
+                    <label for="linkedin">LinkedIn</label>
+                    <div class="social-input">
+                      <span class="social-badge" aria-hidden="true">in</span>
+                      <input class="input" id="linkedin" name="linkedin" type="text" placeholder="username or URL" autocapitalize="none" />
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="twitter">Twitter / X</label>
+                    <div class="social-input">
+                      <span class="social-badge" aria-hidden="true">𝕏</span>
+                      <input class="input" id="twitter" name="twitter" type="text" placeholder="@username" autocapitalize="none" />
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="website">Portfolio</label>
+                    <div class="social-input">
+                      <span class="social-badge" aria-hidden="true">↗</span>
+                      <input class="input" id="website" name="website" type="url" placeholder="https://yoursite.dev" autocapitalize="none" />
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="email">Email</label>
+                    <div class="social-input">
+                      <span class="social-badge" aria-hidden="true">@</span>
+                      <input class="input" id="email" name="email" type="email" placeholder="hello@example.com" autocapitalize="none" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="builder-section" data-section="stats" draggable="true">
+              <div class="section-head">
+                <button class="drag-handle" type="button" aria-label="Drag GitHub stats section">
+                  <span class="grip-dots" aria-hidden="true"></span>
+                </button>
+                <span class="section-number">04</span>
+                <div class="section-heading">
+                  <h2>GitHub stats</h2>
+                  <p>Dynamic activity cards</p>
+                </div>
+                <div class="move-controls" aria-label="Move GitHub stats section">
+                  <button class="move-button move-up" type="button" aria-label="Move GitHub stats up">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 14 5-5 5 5"></path></svg>
+                  </button>
+                  <button class="move-button move-down" type="button" aria-label="Move GitHub stats down">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="section-body">
+                <div class="stats-grid">
+                  <div class="toggle-card">
+                    <input id="statsCard" name="statsCard" type="checkbox" />
+                    <label class="toggle-card-label" for="statsCard">
+                      <span class="toggle" aria-hidden="true"></span>
+                      GitHub stats
+                    </label>
+                  </div>
+                  <div class="toggle-card">
+                    <input id="topLanguages" name="topLanguages" type="checkbox" />
+                    <label class="toggle-card-label" for="topLanguages">
+                      <span class="toggle" aria-hidden="true"></span>
+                      Top languages
+                    </label>
+                  </div>
+                  <div class="toggle-card">
+                    <input id="streakCard" name="streakCard" type="checkbox" />
+                    <label class="toggle-card-label" for="streakCard">
+                      <span class="toggle" aria-hidden="true"></span>
+                      Streak card
+                    </label>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="statsTheme">Card theme</label>
+                  <select class="select" id="statsTheme" name="statsTheme">
+                    <option value="default">Default</option>
+                    <option value="dark">Dark</option>
+                    <option value="radical">Radical</option>
+                    <option value="dracula">Dracula</option>
+                    <option value="tokyonight">Tokyo Night</option>
+                  </select>
+                </div>
+              </div>
+            </article>
+          </div>
+        </form>
+      </section>
+
+      <section class="output-pane" aria-labelledby="outputTitle">
+        <div class="output-top">
+          <div class="output-title-wrap">
+            <p class="pane-kicker">Your README</p>
+            <h2 class="output-title" id="outputTitle">
+              Live output
+              <span class="live-pill">Live</span>
+            </h2>
+          </div>
+          <div class="tabs" role="tablist" aria-label="Output view">
+            <button class="tab" id="previewTab" type="button" role="tab" aria-selected="true" aria-controls="previewPanel">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg>
+              Preview
+            </button>
+            <button class="tab" id="markdownTab" type="button" role="tab" aria-selected="false" aria-controls="markdownPanel">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.5 8-4 4 4 4M15.5 8l4 4-4 4M13.5 5l-3 14"></path></svg>
+              Markdown
+            </button>
+          </div>
+        </div>
+
+        <div class="output-actions" aria-label="README actions">
+          <button class="button button-primary" id="copyButton" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg>
+            <span id="copyButtonLabel">Copy Markdown</span>
+          </button>
+          <button class="button" id="downloadButton" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 10.5 12 15l4.5-4.5M5 20h14"></path></svg>
+            Download <span class="button-label-optional">README.md</span>
+          </button>
+          <button class="button" id="demoButtonOutput" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3Z"></path><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"></path></svg>
+            Demo
+          </button>
+          <button class="button button-danger" id="clearButtonOutput" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13"></path></svg>
+            Clear
+          </button>
+        </div>
+
+        <div class="output-card" style="margin-top: 12px">
+          <span class="preview-toolbar" id="previewToolbar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .7a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.3c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A12 12 0 0 0 12 .7Z"></path></svg>
+            GitHub-style preview
+          </span>
+
+          <div class="view-panel readme-preview" id="previewPanel" role="tabpanel" aria-labelledby="previewTab">
+            <div class="empty-preview">
+              <div class="empty-preview-inner">
+                <div class="empty-icon" aria-hidden="true">#_</div>
+                <h3>Your README starts here</h3>
+                <p>Fill in your profile details or load the demo. Every change will appear here instantly.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="view-panel raw-panel" id="markdownPanel" role="tabpanel" aria-labelledby="markdownTab" hidden>
+            <span class="code-label">README.md</span>
+            <pre class="code-block"><code id="markdownOutput"># Your README starts here</code></pre>
+          </div>
+        </div>
+
+        <div class="output-footer">
+          <div class="output-stats">
+            <span id="lineCount">1 line</span>
+            <span id="characterCount">27 characters</span>
+          </div>
+          <span class="output-tip">Tip: drag the cards on the left to reorder your README.</span>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+    <script>
+      (() => {
+        "use strict";
+
+        const STORAGE_KEY = "readme-studio-state-v1";
+        const THEME_KEY = "readme-studio-theme";
+
+        const SKILL_CATEGORIES = [
+          { id: "languages", label: "Programming Languages" },
+          { id: "frontend", label: "Frontend" },
+          { id: "backend", label: "Backend & APIs" },
+          { id: "databases", label: "Databases & Data" },
+          { id: "cloud-devops", label: "Cloud & DevOps" },
+          { id: "cybersecurity", label: "Cybersecurity" },
+          { id: "security-platforms", label: "Security Platforms" },
+          { id: "operating-systems", label: "Operating Systems" },
+          { id: "tools", label: "Tools & Workflow" }
+        ];
+
+        const SKILLS = [
+          { id: "javascript", category: "languages", label: "JavaScript", logo: "javascript", color: "F7DF1E", logoColor: "000000" },
+          { id: "typescript", category: "languages", label: "TypeScript", logo: "typescript", color: "3178C6", logoColor: "FFFFFF" },
+          { id: "python", category: "languages", label: "Python", logo: "python", color: "3776AB", logoColor: "FFFFFF" },
+          { id: "java", category: "languages", label: "Java", logo: "openjdk", color: "ED8B00", logoColor: "FFFFFF" },
+          { id: "c", category: "languages", label: "C", logo: "c", color: "A8B9CC", logoColor: "000000" },
+          { id: "cpp", category: "languages", label: "C++", logo: "cplusplus", color: "00599C", logoColor: "FFFFFF" },
+          { id: "csharp", category: "languages", label: "C#", logo: "csharp", color: "512BD4", logoColor: "FFFFFF" },
+          { id: "go", category: "languages", label: "Go", logo: "go", color: "00ADD8", logoColor: "FFFFFF" },
+          { id: "rust", category: "languages", label: "Rust", logo: "rust", color: "000000", logoColor: "FFFFFF" },
+          { id: "php", category: "languages", label: "PHP", logo: "php", color: "777BB4", logoColor: "FFFFFF" },
+          { id: "ruby", category: "languages", label: "Ruby", logo: "ruby", color: "CC342D", logoColor: "FFFFFF" },
+          { id: "kotlin", category: "languages", label: "Kotlin", logo: "kotlin", color: "7F52FF", logoColor: "FFFFFF" },
+          { id: "swift", category: "languages", label: "Swift", logo: "swift", color: "F05138", logoColor: "FFFFFF" },
+          { id: "bash", category: "languages", label: "Bash", logo: "gnubash", color: "4EAA25", logoColor: "FFFFFF" },
+          { id: "powershell", category: "languages", label: "PowerShell", logo: "powershell", color: "5391FE", logoColor: "FFFFFF" },
+          { id: "r", category: "languages", label: "R", logo: "rproject", color: "276DC3", logoColor: "FFFFFF" },
+
+          { id: "html5", category: "frontend", label: "HTML5", logo: "html5", color: "E34F26", logoColor: "FFFFFF" },
+          { id: "css3", category: "frontend", label: "CSS3", logo: "css3", color: "1572B6", logoColor: "FFFFFF" },
+          { id: "react", category: "frontend", label: "React", logo: "react", color: "20232A", logoColor: "61DAFB" },
+          { id: "nextjs", category: "frontend", label: "Next.js", logo: "nextdotjs", color: "000000", logoColor: "FFFFFF" },
+          { id: "vue", category: "frontend", label: "Vue.js", logo: "vuedotjs", color: "4FC08D", logoColor: "FFFFFF" },
+          { id: "angular", category: "frontend", label: "Angular", logo: "angular", color: "DD0031", logoColor: "FFFFFF" },
+          { id: "svelte", category: "frontend", label: "Svelte", logo: "svelte", color: "FF3E00", logoColor: "FFFFFF" },
+          { id: "tailwind", category: "frontend", label: "Tailwind CSS", logo: "tailwindcss", color: "06B6D4", logoColor: "FFFFFF" },
+          { id: "bootstrap", category: "frontend", label: "Bootstrap", logo: "bootstrap", color: "7952B3", logoColor: "FFFFFF" },
+          { id: "sass", category: "frontend", label: "Sass", logo: "sass", color: "CC6699", logoColor: "FFFFFF" },
+
+          { id: "nodejs", category: "backend", label: "Node.js", logo: "nodedotjs", color: "339933", logoColor: "FFFFFF" },
+          { id: "express", category: "backend", label: "Express", logo: "express", color: "000000", logoColor: "FFFFFF" },
+          { id: "django", category: "backend", label: "Django", logo: "django", color: "092E20", logoColor: "FFFFFF" },
+          { id: "flask", category: "backend", label: "Flask", logo: "flask", color: "000000", logoColor: "FFFFFF" },
+          { id: "fastapi", category: "backend", label: "FastAPI", logo: "fastapi", color: "009688", logoColor: "FFFFFF" },
+          { id: "springboot", category: "backend", label: "Spring Boot", logo: "springboot", color: "6DB33F", logoColor: "FFFFFF" },
+          { id: "dotnet", category: "backend", label: ".NET", logo: "dotnet", color: "512BD4", logoColor: "FFFFFF" },
+          { id: "laravel", category: "backend", label: "Laravel", logo: "laravel", color: "FF2D20", logoColor: "FFFFFF" },
+          { id: "graphql", category: "backend", label: "GraphQL", logo: "graphql", color: "E10098", logoColor: "FFFFFF" },
+          { id: "nginx", category: "backend", label: "Nginx", logo: "nginx", color: "009639", logoColor: "FFFFFF" },
+
+          { id: "postgresql", category: "databases", label: "PostgreSQL", logo: "postgresql", color: "4169E1", logoColor: "FFFFFF" },
+          { id: "mysql", category: "databases", label: "MySQL", logo: "mysql", color: "4479A1", logoColor: "FFFFFF" },
+          { id: "mongodb", category: "databases", label: "MongoDB", logo: "mongodb", color: "47A248", logoColor: "FFFFFF" },
+          { id: "redis", category: "databases", label: "Redis", logo: "redis", color: "DC382D", logoColor: "FFFFFF" },
+          { id: "sqlite", category: "databases", label: "SQLite", logo: "sqlite", color: "003B57", logoColor: "FFFFFF" },
+          { id: "mssql", category: "databases", label: "SQL Server", logo: "microsoftsqlserver", color: "CC2927", logoColor: "FFFFFF" },
+          { id: "oracle", category: "databases", label: "Oracle", logo: "oracle", color: "F80000", logoColor: "FFFFFF" },
+          { id: "firebase", category: "databases", label: "Firebase", logo: "firebase", color: "FFCA28", logoColor: "000000" },
+          { id: "elasticsearch", category: "databases", label: "Elasticsearch", logo: "elasticsearch", color: "005571", logoColor: "FFFFFF" },
+
+          { id: "git", category: "cloud-devops", label: "Git", logo: "git", color: "F05032", logoColor: "FFFFFF" },
+          { id: "github", category: "cloud-devops", label: "GitHub", logo: "github", color: "181717", logoColor: "FFFFFF" },
+          { id: "gitlab", category: "cloud-devops", label: "GitLab", logo: "gitlab", color: "FC6D26", logoColor: "FFFFFF" },
+          { id: "docker", category: "cloud-devops", label: "Docker", logo: "docker", color: "2496ED", logoColor: "FFFFFF" },
+          { id: "kubernetes", category: "cloud-devops", label: "Kubernetes", logo: "kubernetes", color: "326CE5", logoColor: "FFFFFF" },
+          { id: "aws", category: "cloud-devops", label: "AWS", logo: "amazonwebservices", color: "232F3E", logoColor: "FF9900" },
+          { id: "azure", category: "cloud-devops", label: "Microsoft Azure", logo: "microsoftazure", color: "0078D4", logoColor: "FFFFFF" },
+          { id: "gcp", category: "cloud-devops", label: "Google Cloud", logo: "googlecloud", color: "4285F4", logoColor: "FFFFFF" },
+          { id: "terraform", category: "cloud-devops", label: "Terraform", logo: "terraform", color: "844FBA", logoColor: "FFFFFF" },
+          { id: "ansible", category: "cloud-devops", label: "Ansible", logo: "ansible", color: "EE0000", logoColor: "FFFFFF" },
+          { id: "jenkins", category: "cloud-devops", label: "Jenkins", logo: "jenkins", color: "D24939", logoColor: "FFFFFF" },
+          { id: "github-actions", category: "cloud-devops", label: "GitHub Actions", logo: "githubactions", color: "2088FF", logoColor: "FFFFFF" },
+          { id: "cloudflare", category: "cloud-devops", label: "Cloudflare", logo: "cloudflare", color: "F38020", logoColor: "FFFFFF" },
+          { id: "helm", category: "cloud-devops", label: "Helm", logo: "helm", color: "0F1689", logoColor: "FFFFFF" },
+
+          { id: "soc-operations", category: "cybersecurity", label: "SOC Operations", logo: "securityscorecard", color: "0A7C86", logoColor: "FFFFFF" },
+          { id: "siem", category: "cybersecurity", label: "SIEM", logo: "elastic", color: "005571", logoColor: "FFFFFF" },
+          { id: "incident-response", category: "cybersecurity", label: "Incident Response", logo: "pagerduty", color: "06AC38", logoColor: "FFFFFF" },
+          { id: "threat-hunting", category: "cybersecurity", label: "Threat Hunting", logo: "hackthebox", color: "141D2B", logoColor: "9FEF00" },
+          { id: "vulnerability-management", category: "cybersecurity", label: "Vulnerability Management", logo: "tenable", color: "00B388", logoColor: "FFFFFF" },
+          { id: "digital-forensics", category: "cybersecurity", label: "Digital Forensics", logo: "autopsy", color: "334155", logoColor: "FFFFFF" },
+          { id: "penetration-testing", category: "cybersecurity", label: "Penetration Testing", logo: "kalilinux", color: "557C94", logoColor: "FFFFFF" },
+          { id: "malware-analysis", category: "cybersecurity", label: "Malware Analysis", logo: "virustotal", color: "394EFF", logoColor: "FFFFFF" },
+          { id: "network-security", category: "cybersecurity", label: "Network Security", logo: "fortinet", color: "EE3124", logoColor: "FFFFFF" },
+          { id: "cloud-security", category: "cybersecurity", label: "Cloud Security", logo: "cloudflare", color: "F38020", logoColor: "FFFFFF" },
+          { id: "iam", category: "cybersecurity", label: "Identity & Access", logo: "auth0", color: "EB5424", logoColor: "FFFFFF" },
+          { id: "osint", category: "cybersecurity", label: "OSINT", logo: "duckduckgo", color: "DE5833", logoColor: "FFFFFF" },
+          { id: "mitre-attack", category: "cybersecurity", label: "MITRE ATT&CK", logo: "mitre", color: "ED1C24", logoColor: "FFFFFF" },
+          { id: "zero-trust", category: "cybersecurity", label: "Zero Trust", logo: "cloudflare", color: "F38020", logoColor: "FFFFFF" },
+          { id: "wireshark", category: "cybersecurity", label: "Wireshark", logo: "wireshark", color: "1679A7", logoColor: "FFFFFF" },
+          { id: "nmap", category: "cybersecurity", label: "Nmap", logo: "nmap", color: "4682B4", logoColor: "FFFFFF" },
+          { id: "burp-suite", category: "cybersecurity", label: "Burp Suite", logo: "burpsuite", color: "FF6633", logoColor: "FFFFFF" },
+          { id: "metasploit", category: "cybersecurity", label: "Metasploit", logo: "metasploit", color: "2596CD", logoColor: "FFFFFF" },
+          { id: "nessus", category: "cybersecurity", label: "Nessus", logo: "tenable", color: "00C176", logoColor: "FFFFFF" },
+          { id: "yara", category: "cybersecurity", label: "YARA", logo: "virustotal", color: "475569", logoColor: "FFFFFF" },
+
+          { id: "splunk", category: "security-platforms", label: "Splunk", logo: "splunk", color: "000000", logoColor: "FFFFFF" },
+          { id: "microsoft-sentinel", category: "security-platforms", label: "Microsoft Sentinel", logo: "microsoftazure", color: "0078D4", logoColor: "FFFFFF" },
+          { id: "microsoft-defender", category: "security-platforms", label: "Microsoft Defender", logo: "microsoft", color: "00A4EF", logoColor: "FFFFFF" },
+          { id: "rapid7", category: "security-platforms", label: "Rapid7", logo: "rapid7", color: "D61920", logoColor: "FFFFFF" },
+          { id: "sentinelone", category: "security-platforms", label: "SentinelOne", logo: "sentinelone", color: "6C4DE6", logoColor: "FFFFFF" },
+          { id: "crowdstrike", category: "security-platforms", label: "CrowdStrike", logo: "crowdstrike", color: "E01E5A", logoColor: "FFFFFF" },
+          { id: "fortinet", category: "security-platforms", label: "Fortinet", logo: "fortinet", color: "EE3124", logoColor: "FFFFFF" },
+          { id: "sophos", category: "security-platforms", label: "Sophos", logo: "sophos", color: "005EB8", logoColor: "FFFFFF" },
+          { id: "elastic-security", category: "security-platforms", label: "Elastic Security", logo: "elastic", color: "005571", logoColor: "FFFFFF" },
+          { id: "wazuh", category: "security-platforms", label: "Wazuh", logo: "wazuh", color: "3AABE8", logoColor: "FFFFFF" },
+          { id: "snort", category: "security-platforms", label: "Snort", logo: "snort", color: "F6A7AA", logoColor: "000000" },
+          { id: "suricata", category: "security-platforms", label: "Suricata", logo: "suricata", color: "E85D3F", logoColor: "FFFFFF" },
+          { id: "zeek", category: "security-platforms", label: "Zeek", logo: "zeek", color: "231F20", logoColor: "FFFFFF" },
+          { id: "palo-alto", category: "security-platforms", label: "Palo Alto Networks", logo: "paloaltonetworks", color: "F04E23", logoColor: "FFFFFF" },
+
+          { id: "windows", category: "operating-systems", label: "Windows", logo: "windows11", color: "0078D4", logoColor: "FFFFFF" },
+          { id: "windows-server", category: "operating-systems", label: "Windows Server", logo: "windows", color: "0078D4", logoColor: "FFFFFF" },
+          { id: "linux", category: "operating-systems", label: "Linux", logo: "linux", color: "FCC624", logoColor: "000000" },
+          { id: "ubuntu", category: "operating-systems", label: "Ubuntu", logo: "ubuntu", color: "E95420", logoColor: "FFFFFF" },
+          { id: "debian", category: "operating-systems", label: "Debian", logo: "debian", color: "A81D33", logoColor: "FFFFFF" },
+          { id: "kali-linux", category: "operating-systems", label: "Kali Linux", logo: "kalilinux", color: "557C94", logoColor: "FFFFFF" },
+          { id: "red-hat", category: "operating-systems", label: "Red Hat", logo: "redhat", color: "EE0000", logoColor: "FFFFFF" },
+          { id: "fedora", category: "operating-systems", label: "Fedora", logo: "fedora", color: "51A2DA", logoColor: "FFFFFF" },
+          { id: "centos", category: "operating-systems", label: "CentOS", logo: "centos", color: "262577", logoColor: "FFFFFF" },
+          { id: "macos", category: "operating-systems", label: "macOS", logo: "apple", color: "000000", logoColor: "FFFFFF" },
+          { id: "android", category: "operating-systems", label: "Android", logo: "android", color: "3DDC84", logoColor: "000000" },
+          { id: "ios", category: "operating-systems", label: "iOS", logo: "ios", color: "000000", logoColor: "FFFFFF" },
+          { id: "freebsd", category: "operating-systems", label: "FreeBSD", logo: "freebsd", color: "AB2B28", logoColor: "FFFFFF" },
+          { id: "unix", category: "operating-systems", label: "Unix", logo: "gnubash", color: "333333", logoColor: "FFFFFF" },
+
+          { id: "vscode", category: "tools", label: "VS Code", logo: "visualstudiocode", color: "007ACC", logoColor: "FFFFFF" },
+          { id: "postman", category: "tools", label: "Postman", logo: "postman", color: "FF6C37", logoColor: "FFFFFF" },
+          { id: "figma", category: "tools", label: "Figma", logo: "figma", color: "F24E1E", logoColor: "FFFFFF" },
+          { id: "jira", category: "tools", label: "Jira", logo: "jira", color: "0052CC", logoColor: "FFFFFF" },
+          { id: "slack", category: "tools", label: "Slack", logo: "slack", color: "4A154B", logoColor: "FFFFFF" },
+          { id: "notion", category: "tools", label: "Notion", logo: "notion", color: "000000", logoColor: "FFFFFF" },
+          { id: "vim", category: "tools", label: "Vim", logo: "vim", color: "019733", logoColor: "FFFFFF" },
+          { id: "virtualbox", category: "tools", label: "VirtualBox", logo: "virtualbox", color: "183A61", logoColor: "FFFFFF" },
+          { id: "vmware", category: "tools", label: "VMware", logo: "vmware", color: "607078", logoColor: "FFFFFF" },
+          { id: "proxmox", category: "tools", label: "Proxmox", logo: "proxmox", color: "E57000", logoColor: "FFFFFF" },
+          { id: "putty", category: "tools", label: "PuTTY", logo: "windowsterminal", color: "111827", logoColor: "FFFFFF" },
+          { id: "github-copilot", category: "tools", label: "GitHub Copilot", logo: "githubcopilot", color: "000000", logoColor: "FFFFFF" }
+        ];
+
+        const DEFAULT_STATE = {
+          version: 2,
+          header: {
+            greeting: "",
+            name: "",
+            role: "",
+            about: "",
+            typing: "",
+            username: "",
+            location: "",
+            pronouns: "",
+            currentFocus: "",
+            learning: "",
+            collaboration: "",
+            askMeAbout: "",
+            availability: "",
+            funFact: ""
+          },
+          skills: [],
+          socials: {
+            linkedin: "",
+            twitter: "",
+            website: "",
+            email: ""
+          },
+          stats: {
+            card: false,
+            topLanguages: false,
+            streak: false,
+            theme: "default"
+          },
+          sectionOrder: ["header", "skills", "socials", "stats"],
+          viewMode: "preview"
+        };
+
+        const DEMO_STATE = {
+          version: 2,
+          header: {
+            greeting: "Hey, I'm",
+            name: "Maya Chen",
+            role: "Cloud security engineer building resilient systems",
+            about:
+              "I turn complex security signals into clear detections, practical automations, and faster incident response.",
+            typing:
+              "Cloud Security Engineer, Threat Hunter, Open Source Contributor",
+            username: "mayasec",
+            location: "Singapore",
+            pronouns: "she/her",
+            currentFocus: "Cloud detection engineering and SOC automation",
+            learning: "Kubernetes security and malware analysis",
+            collaboration: "Open-source detection rules and security tooling",
+            askMeAbout: "SIEM engineering, threat hunting, and Python automation",
+            availability: "Security research collaborations",
+            funFact: "I automate repetitive triage before my second coffee"
+          },
+          skills: [
+            "python",
+            "powershell",
+            "git",
+            "docker",
+            "aws",
+            "azure",
+            "soc-operations",
+            "siem",
+            "incident-response",
+            "threat-hunting",
+            "cloud-security",
+            "wireshark",
+            "microsoft-sentinel",
+            "crowdstrike",
+            "linux",
+            "windows"
+          ],
+          socials: {
+            linkedin: "maya-chen-dev",
+            twitter: "@maya_codes",
+            website: "https://mayasec.dev",
+            email: "hello@mayasec.dev"
+          },
+          stats: {
+            card: true,
+            topLanguages: true,
+            streak: true,
+            theme: "tokyonight"
+          },
+          sectionOrder: ["header", "skills", "stats", "socials"],
+          viewMode: "preview"
+        };
+
+        const elements = {
+          form: document.getElementById("profileForm"),
+          sectionsList: document.getElementById("sectionsList"),
+          skillGrid: document.getElementById("skillGrid"),
+          skillCount: document.getElementById("skillCount"),
+          skillVisibleCount: document.getElementById("skillVisibleCount"),
+          skillSearch: document.getElementById("skillSearch"),
+          skillCategory: document.getElementById("skillCategory"),
+          skillEmpty: document.getElementById("skillEmpty"),
+          selectVisibleSkills: document.getElementById("selectVisibleSkills"),
+          clearSkills: document.getElementById("clearSkills"),
+          preview: document.getElementById("previewPanel"),
+          markdownPanel: document.getElementById("markdownPanel"),
+          markdownOutput: document.getElementById("markdownOutput"),
+          previewTab: document.getElementById("previewTab"),
+          markdownTab: document.getElementById("markdownTab"),
+          previewToolbar: document.getElementById("previewToolbar"),
+          copyButton: document.getElementById("copyButton"),
+          copyButtonLabel: document.getElementById("copyButtonLabel"),
+          downloadButton: document.getElementById("downloadButton"),
+          lineCount: document.getElementById("lineCount"),
+          characterCount: document.getElementById("characterCount"),
+          saveState: document.getElementById("saveState"),
+          toastRegion: document.getElementById("toastRegion"),
+          themeToggle: document.getElementById("themeToggle")
+        };
+
+        let state = loadState();
+        let currentMarkdown = "";
+        let saveTimer = null;
+        let draggedSection = null;
+
+        function clone(value) {
+          return JSON.parse(JSON.stringify(value));
+        }
+
+        function loadState() {
+          try {
+            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+            if (!saved || typeof saved !== "object") return clone(DEFAULT_STATE);
+
+            const validSkillIds = new Set(SKILLS.map((skill) => skill.id));
+            const allSections = DEFAULT_STATE.sectionOrder;
+            const savedOrder = Array.isArray(saved.sectionOrder)
+              ? saved.sectionOrder.filter((id) => allSections.includes(id))
+              : [];
+            const sectionOrder =
+              savedOrder.length === allSections.length &&
+              new Set(savedOrder).size === allSections.length
+                ? savedOrder
+                : [...allSections];
+
+            return {
+              ...clone(DEFAULT_STATE),
+              ...saved,
+              header: { ...DEFAULT_STATE.header, ...(saved.header || {}) },
+              socials: { ...DEFAULT_STATE.socials, ...(saved.socials || {}) },
+              stats: { ...DEFAULT_STATE.stats, ...(saved.stats || {}) },
+              skills: Array.isArray(saved.skills)
+                ? saved.skills.filter((id) => validSkillIds.has(id))
+                : [],
+              sectionOrder,
+              viewMode: saved.viewMode === "markdown" ? "markdown" : "preview"
+            };
+          } catch {
+            return clone(DEFAULT_STATE);
+          }
+        }
+
+        function persistState(immediate = false) {
+          clearTimeout(saveTimer);
+          elements.saveState.classList.add("is-saving");
+          elements.saveState.querySelector("span:last-child").textContent = "Saving…";
+
+          const save = () => {
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              elements.saveState.querySelector("span:last-child").textContent = "Saved locally";
+            } catch {
+              elements.saveState.querySelector("span:last-child").textContent = "Could not save";
+            } finally {
+              elements.saveState.classList.remove("is-saving");
+            }
+          };
+
+          if (immediate) save();
+          else saveTimer = window.setTimeout(save, 240);
+        }
+
+        function initializeTheme() {
+          let storedTheme = null;
+          try {
+            storedTheme = localStorage.getItem(THEME_KEY);
+          } catch {
+            // A private browsing policy can disable storage; the theme still works for this visit.
+          }
+          const theme =
+            storedTheme === "dark" || storedTheme === "light"
+              ? storedTheme
+              : window.matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light";
+          setTheme(theme);
+        }
+
+        function setTheme(theme) {
+          document.documentElement.dataset.theme = theme;
+          elements.themeToggle.setAttribute(
+            "aria-label",
+            `Switch to ${theme === "dark" ? "light" : "dark"} mode`
+          );
+        }
+
+        function initializeSkills() {
+          elements.skillCategory.insertAdjacentHTML(
+            "beforeend",
+            SKILL_CATEGORIES.map(
+              (category) =>
+                `<option value="${category.id}">${category.label}</option>`
+            ).join("")
+          );
+
+          elements.skillGrid.innerHTML = SKILL_CATEGORIES.map((category) => {
+            const categorySkills = SKILLS.filter(
+              (skill) => skill.category === category.id
+            );
+            const options = categorySkills
+              .map(
+                (skill) => `
+                  <div
+                    class="skill-option"
+                    data-search="${skill.label.toLowerCase()} ${category.label.toLowerCase()}"
+                  >
+                    <input
+                      id="skill-${skill.id}"
+                      type="checkbox"
+                      data-skill="${skill.id}"
+                      ${state.skills.includes(skill.id) ? "checked" : ""}
+                    />
+                    <label
+                      class="skill-chip"
+                      for="skill-${skill.id}"
+                      style="--skill-color: #${skill.color}"
+                      title="${skill.label}"
+                    >
+                      <span class="skill-dot" aria-hidden="true"></span>
+                      <span>${skill.label}</span>
+                    </label>
+                  </div>
+                `
+              )
+              .join("");
+
+            return `
+              <section class="skill-category" data-category="${category.id}">
+                <div class="skill-category-head">
+                  <h3>${category.label}</h3>
+                  <span>${categorySkills.length} options</span>
+                </div>
+                <div class="skill-category-grid">${options}</div>
+              </section>
+            `;
+          }).join("");
+        }
+
+        function getVisibleSkillInputs() {
+          return Array.from(
+            elements.skillGrid.querySelectorAll(
+              ".skill-option:not([hidden]) input[data-skill]"
+            )
+          );
+        }
+
+        function filterSkills() {
+          const query = elements.skillSearch.value.trim().toLowerCase();
+          const categoryFilter = elements.skillCategory.value;
+          let visibleTotal = 0;
+
+          elements.skillGrid
+            .querySelectorAll(".skill-category")
+            .forEach((categorySection) => {
+              const categoryMatches =
+                categoryFilter === "all" ||
+                categorySection.dataset.category === categoryFilter;
+              let categoryVisible = 0;
+
+              categorySection
+                .querySelectorAll(".skill-option")
+                .forEach((option) => {
+                  const queryMatches =
+                    !query || option.dataset.search.includes(query);
+                  const isVisible = categoryMatches && queryMatches;
+                  option.hidden = !isVisible;
+                  if (isVisible) categoryVisible += 1;
+                });
+
+              categorySection.hidden = categoryVisible === 0;
+              visibleTotal += categoryVisible;
+            });
+
+          elements.skillVisibleCount.textContent =
+            visibleTotal === SKILLS.length ? `${visibleTotal} available` : `${visibleTotal} shown`;
+          elements.skillEmpty.hidden = visibleTotal !== 0;
+          elements.selectVisibleSkills.disabled = visibleTotal === 0;
+        }
+
+        function setInputValue(id, value) {
+          const input = document.getElementById(id);
+          if (input) input.value = value || "";
+        }
+
+        function syncFormFromState() {
+          Object.entries(state.header).forEach(([key, value]) => setInputValue(key, value));
+          Object.entries(state.socials).forEach(([key, value]) => setInputValue(key, value));
+          document.getElementById("statsCard").checked = Boolean(state.stats.card);
+          document.getElementById("topLanguages").checked = Boolean(
+            state.stats.topLanguages
+          );
+          document.getElementById("streakCard").checked = Boolean(state.stats.streak);
+          document.getElementById("statsTheme").value = state.stats.theme;
+
+          elements.skillGrid
+            .querySelectorAll("input[data-skill]")
+            .forEach((input) => {
+              input.checked = state.skills.includes(input.dataset.skill);
+            });
+
+          state.sectionOrder.forEach((sectionId) => {
+            const section = elements.sectionsList.querySelector(
+              `[data-section="${sectionId}"]`
+            );
+            if (section) elements.sectionsList.appendChild(section);
+          });
+
+          updateSectionControls();
+          updateSkillCount();
+          filterSkills();
+        }
+
+        function readFormIntoState() {
+          state.header = {
+            greeting: document.getElementById("greeting").value,
+            name: document.getElementById("name").value,
+            role: document.getElementById("role").value,
+            about: document.getElementById("about").value,
+            typing: document.getElementById("typing").value,
+            username: document.getElementById("username").value,
+            location: document.getElementById("location").value,
+            pronouns: document.getElementById("pronouns").value,
+            currentFocus: document.getElementById("currentFocus").value,
+            learning: document.getElementById("learning").value,
+            collaboration: document.getElementById("collaboration").value,
+            askMeAbout: document.getElementById("askMeAbout").value,
+            availability: document.getElementById("availability").value,
+            funFact: document.getElementById("funFact").value
+          };
+          state.socials = {
+            linkedin: document.getElementById("linkedin").value,
+            twitter: document.getElementById("twitter").value,
+            website: document.getElementById("website").value,
+            email: document.getElementById("email").value
+          };
+          state.stats = {
+            card: document.getElementById("statsCard").checked,
+            topLanguages: document.getElementById("topLanguages").checked,
+            streak: document.getElementById("streakCard").checked,
+            theme: document.getElementById("statsTheme").value
+          };
+          state.skills = Array.from(
+            elements.skillGrid.querySelectorAll("input[data-skill]:checked"),
+            (input) => input.dataset.skill
+          );
+          state.sectionOrder = Array.from(
+            elements.sectionsList.querySelectorAll("[data-section]"),
+            (section) => section.dataset.section
+          );
+        }
+
+        function escapeHtml(value) {
+          return String(value)
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#039;");
+        }
+
+        function escapeMarkdown(value) {
+          return String(value)
+            .trim()
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replace(/([\\`*_{}[\]()#+\-.!|])/g, "\\$1");
+        }
+
+        function htmlAttribute(value) {
+          return escapeHtml(String(value));
+        }
+
+        function cleanUsername(value) {
+          return String(value).trim().replace(/^@/, "").replace(/[^a-zA-Z0-9-]/g, "");
+        }
+
+        function badgeLabel(value) {
+          return encodeURIComponent(value).replaceAll("-", "--");
+        }
+
+        function createShield(label, color, logo, logoColor = "FFFFFF") {
+          return `https://img.shields.io/badge/${badgeLabel(label)}-${color}?style=for-the-badge&logo=${encodeURIComponent(logo)}&logoColor=${logoColor}`;
+        }
+
+        function normalizeUrl(value, type) {
+          const raw = String(value).trim();
+          if (!raw) return "";
+
+          if (type === "email") {
+            const email = raw.replace(/^mailto:/i, "");
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+              ? `mailto:${encodeURIComponent(email).replace("%40", "@")}`
+              : "";
+          }
+
+          let candidate = raw;
+          if (!/^https?:\/\//i.test(candidate)) {
+            const handle = candidate.replace(/^@/, "").replace(/^\/+|\/+$/g, "");
+            if (!handle) return "";
+            if (type === "linkedin") {
+              candidate = `https://www.linkedin.com/in/${encodeURIComponent(handle)}`;
+            } else if (type === "twitter") {
+              candidate = `https://x.com/${encodeURIComponent(handle)}`;
+            } else {
+              candidate = `https://${candidate}`;
+            }
+          }
+
+          try {
+            const url = new URL(candidate);
+            return url.protocol === "https:" || url.protocol === "http:"
+              ? url.toString()
+              : "";
+          } catch {
+            return "";
+          }
+        }
+
+        // Each section generator is intentionally independent so sections can be reordered.
+        function generateHeaderSection() {
+          const {
+            greeting,
+            name,
+            role,
+            about,
+            typing,
+            location,
+            pronouns,
+            currentFocus,
+            learning,
+            collaboration,
+            askMeAbout,
+            availability,
+            funFact
+          } = state.header;
+          const lines = [];
+          const heading = [greeting.trim(), name.trim()].filter(Boolean).join(" ");
+
+          if (heading) lines.push(`# ${escapeMarkdown(heading)} 👋`);
+          if (role.trim()) lines.push(`### ${escapeMarkdown(role)}`);
+
+          const typingTitles = typing
+            .split(",")
+            .map((title) => title.trim())
+            .filter(Boolean)
+            .slice(0, 8);
+
+          if (typingTitles.length) {
+            const titles = typingTitles
+              .map((title) => encodeURIComponent(title).replaceAll("%20", "+"))
+              .join(";");
+            const typingUrl =
+              "https://readme-typing-svg.demolab.com" +
+              "?font=Inter&weight=600&size=20&duration=3000&pause=900" +
+              "&color=6D5DFC&vCenter=true&width=520&lines=" +
+              titles;
+            lines.push(`[![Typing SVG](${typingUrl})](https://git.io/typing-svg)`);
+          }
+
+          if (about.trim()) {
+            const quote = escapeMarkdown(about).replace(/\r?\n/g, "\n> ");
+            lines.push(`> ${quote}`);
+          }
+
+          const profileHighlights = [
+            [location, "📍", "Based in"],
+            [pronouns, "😄", "Pronouns"],
+            [currentFocus, "🔭", "Currently working on"],
+            [learning, "🌱", "Currently learning"],
+            [collaboration, "👯", "Open to collaborating on"],
+            [askMeAbout, "💬", "Ask me about"],
+            [availability, "🟢", "Available for"],
+            [funFact, "⚡", "Fun fact"]
+          ]
+            .filter(([value]) => value.trim())
+            .map(
+              ([value, emoji, label]) =>
+                `- ${emoji} ${label}: ${escapeMarkdown(value)}`
+            );
+
+          if (profileHighlights.length) {
+            lines.push(profileHighlights.join("\n"));
+          }
+
+          return lines.join("\n\n");
+        }
+
+        function generateSkillsSection() {
+          const selectedIds = new Set(state.skills);
+          const groups = SKILL_CATEGORIES.map((category) => {
+            const selected = SKILLS.filter(
+              (skill) =>
+                skill.category === category.id && selectedIds.has(skill.id)
+            );
+            if (!selected.length) return "";
+
+            const badges = selected
+              .map((skill) => {
+                const src = createShield(
+                  skill.label,
+                  skill.color,
+                  skill.logo,
+                  skill.logoColor
+                );
+                return `  <img src="${src}" alt="${htmlAttribute(skill.label)}" />`;
+              })
+              .join("\n");
+
+            return `### ${category.label}\n\n<p align="left">\n${badges}\n</p>`;
+          }).filter(Boolean);
+
+          if (!groups.length) return "";
+          return `## 🛠️ Skills & Technologies\n\n${groups.join("\n\n")}`;
+        }
+
+        function generateSocialsSection() {
+          const socialDefinitions = [
+            {
+              key: "linkedin",
+              label: "LinkedIn",
+              color: "0A66C2",
+              logo: "linkedin",
+              logoColor: "FFFFFF"
+            },
+            {
+              key: "twitter",
+              label: "Twitter",
+              color: "111111",
+              logo: "x",
+              logoColor: "FFFFFF"
+            },
+            {
+              key: "website",
+              label: "Portfolio",
+              color: "6957E8",
+              logo: "googlechrome",
+              logoColor: "FFFFFF"
+            },
+            {
+              key: "email",
+              label: "Email",
+              color: "EA4335",
+              logo: "gmail",
+              logoColor: "FFFFFF"
+            }
+          ];
+
+          const badges = socialDefinitions
+            .map((social) => {
+              const href = normalizeUrl(state.socials[social.key], social.key);
+              if (!href) return "";
+              const src = createShield(
+                social.label,
+                social.color,
+                social.logo,
+                social.logoColor
+              );
+              return `  <a href="${htmlAttribute(href)}"><img src="${src}" alt="${social.label}" /></a>`;
+            })
+            .filter(Boolean);
+
+          if (!badges.length) return "";
+          return `## 🤝 Connect with me\n\n<p align="left">\n${badges.join("\n")}\n</p>`;
+        }
+
+        function generateStatsSection() {
+          const username = cleanUsername(state.header.username);
+          const { card, topLanguages, streak, theme } = state.stats;
+          if (!username || (!card && !topLanguages && !streak)) return "";
+
+          const encodedUser = encodeURIComponent(username);
+          const encodedTheme = encodeURIComponent(theme || "default");
+          const cards = [];
+
+          if (card) {
+            cards.push(
+              `  <img src="https://github-readme-stats.vercel.app/api?username=${encodedUser}&show_icons=true&hide_border=true&theme=${encodedTheme}" alt="${htmlAttribute(username)}'s GitHub stats" />`
+            );
+          }
+          if (topLanguages) {
+            cards.push(
+              `  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=${encodedUser}&layout=compact&hide_border=true&theme=${encodedTheme}" alt="${htmlAttribute(username)}'s top languages" />`
+            );
+          }
+          if (streak) {
+            cards.push(
+              `  <img src="https://streak-stats.demolab.com?user=${encodedUser}&hide_border=true&theme=${encodedTheme}" alt="${htmlAttribute(username)}'s GitHub streak" />`
+            );
+          }
+
+          return `## 📊 GitHub Stats\n\n<p align="left">\n${cards.join("\n")}\n</p>`;
+        }
+
+        function generateMarkdown() {
+          const generators = {
+            header: generateHeaderSection,
+            skills: generateSkillsSection,
+            socials: generateSocialsSection,
+            stats: generateStatsSection
+          };
+
+          const markdown = state.sectionOrder
+            .map((sectionId) => generators[sectionId]())
+            .filter(Boolean)
+            .join("\n\n");
+
+          return markdown ? `${markdown}\n` : "";
+        }
+
+        function unescapeMarkdownText(value) {
+          return value.replace(/\\([\\`*_{}[\]()#+\-.!|>])/g, "$1");
+        }
+
+        // A small, purpose-built Markdown renderer keeps this single-file app dependency-free.
+        function renderMarkdown(markdown) {
+          const lines = markdown.split(/\r?\n/);
+          const html = [];
+          let paragraph = [];
+          let index = 0;
+
+          const flushParagraph = () => {
+            if (!paragraph.length) return;
+            html.push(`<p>${paragraph.map(unescapeMarkdownText).join("<br>")}</p>`);
+            paragraph = [];
+          };
+
+          while (index < lines.length) {
+            const line = lines[index];
+
+            if (!line.trim()) {
+              flushParagraph();
+              index += 1;
+              continue;
+            }
+
+            const heading = line.match(/^(#{1,3})\s+(.+)$/);
+            if (heading) {
+              flushParagraph();
+              const level = heading[1].length;
+              html.push(`<h${level}>${unescapeMarkdownText(heading[2])}</h${level}>`);
+              index += 1;
+              continue;
+            }
+
+            if (line.startsWith("> ")) {
+              flushParagraph();
+              const quotes = [];
+              while (index < lines.length && lines[index].startsWith("> ")) {
+                quotes.push(unescapeMarkdownText(lines[index].slice(2)));
+                index += 1;
+              }
+              html.push(`<blockquote>${quotes.join("<br>")}</blockquote>`);
+              continue;
+            }
+
+            if (line.startsWith("- ")) {
+              flushParagraph();
+              const items = [];
+              while (index < lines.length && lines[index].startsWith("- ")) {
+                items.push(
+                  `<li>${unescapeMarkdownText(lines[index].slice(2))}</li>`
+                );
+                index += 1;
+              }
+              html.push(`<ul>${items.join("")}</ul>`);
+              continue;
+            }
+
+            if (line.startsWith("<p ")) {
+              flushParagraph();
+              const rawBlock = [];
+              while (index < lines.length) {
+                rawBlock.push(lines[index]);
+                if (lines[index].trim() === "</p>") {
+                  index += 1;
+                  break;
+                }
+                index += 1;
+              }
+              html.push(rawBlock.join("\n"));
+              continue;
+            }
+
+            const linkedImage = line.match(
+              /^\[!\[([^\]]*)\]\((https:\/\/[^)]+)\)\]\((https:\/\/[^)]+)\)$/
+            );
+            if (linkedImage) {
+              flushParagraph();
+              html.push(
+                `<p><a href="${htmlAttribute(linkedImage[3])}"><img src="${htmlAttribute(linkedImage[2])}" alt="${htmlAttribute(linkedImage[1])}"></a></p>`
+              );
+              index += 1;
+              continue;
+            }
+
+            paragraph.push(line);
+            index += 1;
+          }
+
+          flushParagraph();
+          return html.join("\n");
+        }
+
+        function renderEmptyPreview() {
+          elements.preview.innerHTML = `
+            <div class="empty-preview">
+              <div class="empty-preview-inner">
+                <div class="empty-icon" aria-hidden="true">#_</div>
+                <h3>Your README starts here</h3>
+                <p>Fill in your profile details or load the demo. Every change will appear here instantly.</p>
+              </div>
+            </div>
+          `;
+        }
+
+        function updateOutput() {
+          currentMarkdown = generateMarkdown();
+          elements.markdownOutput.textContent = currentMarkdown;
+
+          if (currentMarkdown) {
+            elements.preview.innerHTML = renderMarkdown(currentMarkdown);
+          } else {
+            renderEmptyPreview();
+          }
+
+          const lineTotal = currentMarkdown
+            ? currentMarkdown.replace(/\n$/, "").split("\n").length
+            : 0;
+          elements.lineCount.textContent = `${lineTotal} ${lineTotal === 1 ? "line" : "lines"}`;
+          elements.characterCount.textContent =
+            `${currentMarkdown.length} ${currentMarkdown.length === 1 ? "character" : "characters"}`;
+          updateSkillCount();
+          setViewMode(state.viewMode, false);
+        }
+
+        function setViewMode(mode, save = true) {
+          state.viewMode = mode === "markdown" ? "markdown" : "preview";
+          const previewActive = state.viewMode === "preview";
+          elements.preview.hidden = !previewActive;
+          elements.markdownPanel.hidden = previewActive;
+          elements.previewToolbar.hidden = !previewActive;
+          elements.previewTab.setAttribute("aria-selected", String(previewActive));
+          elements.markdownTab.setAttribute("aria-selected", String(!previewActive));
+          elements.previewTab.tabIndex = previewActive ? 0 : -1;
+          elements.markdownTab.tabIndex = previewActive ? -1 : 0;
+          if (save) persistState();
+        }
+
+        function updateSkillCount() {
+          const count = state.skills.length;
+          elements.skillCount.textContent = `${count} selected`;
+          elements.clearSkills.disabled = count === 0;
+        }
+
+        function updateSectionControls() {
+          const sections = Array.from(
+            elements.sectionsList.querySelectorAll(".builder-section")
+          );
+          sections.forEach((section, index) => {
+            section.querySelector(".section-number").textContent = String(
+              index + 1
+            ).padStart(2, "0");
+            section.querySelector(".move-up").disabled = index === 0;
+            section.querySelector(".move-down").disabled =
+              index === sections.length - 1;
+          });
+        }
+
+        function reorderStateAndRender(showFeedback = false) {
+          readFormIntoState();
+          updateSectionControls();
+          updateOutput();
+          persistState();
+          if (showFeedback) showToast("Sections reordered");
+        }
+
+        function moveSection(section, direction) {
+          const sibling =
+            direction === "up"
+              ? section.previousElementSibling
+              : section.nextElementSibling;
+          if (!sibling) return;
+
+          if (direction === "up") {
+            elements.sectionsList.insertBefore(section, sibling);
+          } else {
+            elements.sectionsList.insertBefore(sibling, section);
+          }
+          reorderStateAndRender(true);
+        }
+
+        function initializeDragAndDrop() {
+          elements.sectionsList
+            .querySelectorAll(".builder-section")
+            .forEach((section) => {
+              section.draggable = false;
+              const handle = section.querySelector(".drag-handle");
+
+              handle.addEventListener("mousedown", () => {
+                section.draggable = true;
+              });
+              handle.addEventListener("mouseup", () => {
+                if (!draggedSection) section.draggable = false;
+              });
+              handle.addEventListener("keydown", (event) => {
+                if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+                  event.preventDefault();
+                  moveSection(section, event.key === "ArrowUp" ? "up" : "down");
+                  handle.focus();
+                }
+              });
+
+              section.addEventListener("dragstart", (event) => {
+                if (!section.draggable) {
+                  event.preventDefault();
+                  return;
+                }
+                draggedSection = section;
+                section.classList.add("dragging");
+                event.dataTransfer.effectAllowed = "move";
+                event.dataTransfer.setData("text/plain", section.dataset.section);
+              });
+
+              section.addEventListener("dragend", () => {
+                section.classList.remove("dragging");
+                section.draggable = false;
+                draggedSection = null;
+                elements.sectionsList
+                  .querySelectorAll(".drag-over")
+                  .forEach((item) => item.classList.remove("drag-over"));
+              });
+            });
+
+          elements.sectionsList.addEventListener("dragover", (event) => {
+            if (!draggedSection) return;
+            event.preventDefault();
+            event.dataTransfer.dropEffect = "move";
+            const target = event.target.closest(".builder-section");
+            if (!target || target === draggedSection) return;
+
+            const box = target.getBoundingClientRect();
+            const insertBefore = event.clientY < box.top + box.height / 2;
+            elements.sectionsList.insertBefore(
+              draggedSection,
+              insertBefore ? target : target.nextElementSibling
+            );
+            elements.sectionsList
+              .querySelectorAll(".drag-over")
+              .forEach((item) => item.classList.remove("drag-over"));
+            target.classList.add("drag-over");
+          });
+
+          elements.sectionsList.addEventListener("drop", (event) => {
+            if (!draggedSection) return;
+            event.preventDefault();
+            reorderStateAndRender(true);
+          });
+
+          elements.sectionsList.addEventListener("click", (event) => {
+            const moveButton = event.target.closest(".move-button");
+            if (!moveButton) return;
+            const section = moveButton.closest(".builder-section");
+            moveSection(section, moveButton.classList.contains("move-up") ? "up" : "down");
+          });
+        }
+
+        function legacyCopy(text) {
+          const textarea = document.createElement("textarea");
+          textarea.value = text;
+          textarea.setAttribute("readonly", "");
+          textarea.style.position = "fixed";
+          textarea.style.inset = "0 auto auto -9999px";
+          document.body.appendChild(textarea);
+          textarea.select();
+          let copied = false;
+          try {
+            copied = document.execCommand("copy");
+          } catch {
+            copied = false;
+          }
+          textarea.remove();
+          return copied;
+        }
+
+        async function copyMarkdown() {
+          try {
+            let copied = false;
+            if (navigator.clipboard && window.isSecureContext) {
+              try {
+                await Promise.race([
+                  navigator.clipboard.writeText(currentMarkdown),
+                  new Promise((_, reject) =>
+                    window.setTimeout(() => reject(new Error("Clipboard timed out")), 1200)
+                  )
+                ]);
+                copied = true;
+              } catch {
+                copied = false;
+              }
+            }
+
+            if (!copied) copied = legacyCopy(currentMarkdown);
+            if (!copied) throw new Error("Clipboard unavailable");
+
+            elements.copyButtonLabel.textContent = "Copied!";
+            showToast("Markdown copied");
+            window.setTimeout(() => {
+              elements.copyButtonLabel.textContent = "Copy Markdown";
+            }, 1500);
+          } catch {
+            showToast("Copy failed — select the Markdown manually");
+            setViewMode("markdown");
+          }
+        }
+
+        function downloadMarkdown() {
+          const blob = new Blob([currentMarkdown], {
+            type: "text/markdown;charset=utf-8"
+          });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = "README.md";
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          window.setTimeout(() => URL.revokeObjectURL(url), 0);
+          showToast("README.md downloaded");
+        }
+
+        function loadDemo() {
+          state = clone(DEMO_STATE);
+          elements.skillSearch.value = "";
+          elements.skillCategory.value = "all";
+          syncFormFromState();
+          updateOutput();
+          persistState(true);
+          showToast("Demo profile loaded");
+          elements.preview.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function clearForm() {
+          state = clone(DEFAULT_STATE);
+          elements.skillSearch.value = "";
+          elements.skillCategory.value = "all";
+          syncFormFromState();
+          updateOutput();
+          persistState(true);
+          showToast("Form cleared");
+          document.getElementById("greeting").focus();
+        }
+
+        function showToast(message) {
+          const toast = document.createElement("div");
+          toast.className = "toast";
+          toast.textContent = message;
+          elements.toastRegion.appendChild(toast);
+          window.setTimeout(() => {
+            toast.classList.add("toast-out");
+            window.setTimeout(() => toast.remove(), 190);
+          }, 1900);
+        }
+
+        function bindEvents() {
+          elements.form.addEventListener("input", () => {
+            readFormIntoState();
+            updateOutput();
+            persistState();
+          });
+          elements.form.addEventListener("change", () => {
+            readFormIntoState();
+            updateOutput();
+            persistState();
+          });
+
+          elements.previewTab.addEventListener("click", () => setViewMode("preview"));
+          elements.markdownTab.addEventListener("click", () =>
+            setViewMode("markdown")
+          );
+
+          [elements.previewTab, elements.markdownTab].forEach((tab) => {
+            tab.addEventListener("keydown", (event) => {
+              if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+              event.preventDefault();
+              const mode = state.viewMode === "preview" ? "markdown" : "preview";
+              setViewMode(mode);
+              (mode === "preview" ? elements.previewTab : elements.markdownTab).focus();
+            });
+          });
+
+          elements.copyButton.addEventListener("click", copyMarkdown);
+          elements.downloadButton.addEventListener("click", downloadMarkdown);
+
+          elements.skillSearch.addEventListener("input", filterSkills);
+          elements.skillCategory.addEventListener("change", filterSkills);
+          elements.selectVisibleSkills.addEventListener("click", () => {
+            getVisibleSkillInputs().forEach((input) => {
+              input.checked = true;
+            });
+            readFormIntoState();
+            updateOutput();
+            persistState();
+            showToast("Visible skills selected");
+          });
+          elements.clearSkills.addEventListener("click", () => {
+            elements.skillGrid
+              .querySelectorAll("input[data-skill]")
+              .forEach((input) => {
+                input.checked = false;
+              });
+            readFormIntoState();
+            updateOutput();
+            persistState();
+            showToast("Skill selection cleared");
+          });
+
+          ["demoButton", "demoButtonOutput"].forEach((id) => {
+            document.getElementById(id).addEventListener("click", loadDemo);
+          });
+          ["clearButton", "clearButtonOutput"].forEach((id) => {
+            document.getElementById(id).addEventListener("click", clearForm);
+          });
+
+          elements.themeToggle.addEventListener("click", () => {
+            const next =
+              document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+            setTheme(next);
+            try {
+              localStorage.setItem(THEME_KEY, next);
+            } catch {
+              // Theme persistence is a convenience; toggling still works without storage.
+            }
+          });
+        }
+
+        initializeTheme();
+        initializeSkills();
+        syncFormFromState();
+        initializeDragAndDrop();
+        bindEvents();
+        updateOutput();
+      })();
+    </script>
+  </body>
+</html>
